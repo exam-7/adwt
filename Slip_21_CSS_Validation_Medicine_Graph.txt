@@ -1,0 +1,46 @@
+Q1.
+
+<!doctype html><html><head><meta charset="utf-8"><title>Registration Form</title>
+<style>body{font-family:Arial;background:#eef2f7}.form{max-width:480px;margin:30px auto;padding:22px;background:white;border-radius:10px}label{display:block;margin:12px 0}.required{background:#fff2cc;border:1px solid #c98b00;padding:8px;width:100%;box-sizing:border-box}.optional{padding:8px;width:100%;box-sizing:border-box}.error{color:#c00;font-size:13px}</style></head>
+<body><form class="form" id="f"><h2>Student Registration</h2>
+<label>Name *<input class="required" name="name" required></label>
+<label>Email *<input class="required" type="email" required></label>
+<label>Mobile *<input class="required" type="tel" pattern="[0-9]{10}" required></label>
+<label>Address<input class="optional"></label><button>Register</button><p id="msg" class="error"></p></form>
+<script>document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();document.getElementById('msg').textContent='Registration details validated successfully.';});</script>
+</body></html>
+
+
+
+
+
+Q2.
+
+
+Labels: Medicine(name,brand), Product(form), State(name).
+Relationships: Medicine-[:MANUFACTURES]->Product; Product-[:USED_IN {usagePercent}]->State.
+CREATE (m1:Medicine {name:'PainRelief',brand:'Dr. Reddy'}),(m2:Medicine {name:'CiplaCare',brand:'Cipla'}),
+(m3:Medicine {name:'SunCure',brand:'SunPharma'}),(m4:Medicine {name:'GastroAid',brand:'Cipla'}),
+(m5:Medicine {name:'AllerStop',brand:'Dr. Reddy'});
+CREATE (p1:Product {form:'Tablet'}),(p2:Product {form:'Syrup'}),(p3:Product {form:'Powder'});
+CREATE (st1:State {name:'Rajasthan'}),(st2:State {name:'Gujarat'}),(st3:State {name:'Maharashtra'});
+MATCH (m:Medicine {name:'PainRelief'}),(p:Product {form:'Tablet'}) CREATE (m)-[:MANUFACTURES]->(p);
+MATCH (m:Medicine {name:'CiplaCare'}),(p:Product {form:'Syrup'}) CREATE (m)-[:MANUFACTURES]->(p);
+MATCH (m:Medicine {name:'SunCure'}),(p:Product {form:'Tablet'}) CREATE (m)-[:MANUFACTURES]->(p);
+MATCH (m:Medicine {name:'GastroAid'}),(p:Product {form:'Powder'}) CREATE (m)-[:MANUFACTURES]->(p);
+MATCH (m:Medicine {name:'AllerStop'}),(p:Product {form:'Powder'}) CREATE (m)-[:MANUFACTURES]->(p);
+MATCH (p:Product {form:'Tablet'}),(s:State {name:'Rajasthan'}) CREATE (p)-[:USED_IN {usagePercent:95}]->(s);
+MATCH (p:Product {form:'Syrup'}),(s:State {name:'Rajasthan'}) CREATE (p)-[:USED_IN {usagePercent:65}]->(s);
+MATCH (p:Product {form:'Tablet'}),(s:State {name:'Gujarat'}) CREATE (p)-[:USED_IN {usagePercent:92}]->(s);
+MATCH (p:Product {form:'Powder'}),(s:State {name:'Gujarat'}) CREATE (p)-[:USED_IN {usagePercent:40}]->(s);
+MATCH (p:Product {form:'Syrup'}),(s:State {name:'Maharashtra'}) CREATE (p)-[:USED_IN {usagePercent:55}]->(s);
+// Visualize
+MATCH (n)-[r]->(m) RETURN n,r,m;
+// a) Medicine names in graph
+MATCH (m:Medicine) RETURN m.name;
+// b) Highly used medicine products in Rajasthan (>=90%)
+MATCH (m:Medicine)-[:MANUFACTURES]->(p:Product)-[u:USED_IN]->(:State {name:'Rajasthan'}) WHERE u.usagePercent>=90 RETURN m.name,p.form;
+// c) Highly used tablets in Gujarat
+MATCH (m:Medicine)-[:MANUFACTURES]->(p:Product {form:'Tablet'})-[u:USED_IN]->(:State {name:'Gujarat'}) WHERE u.usagePercent>=90 RETURN m.name;
+// d) Medicines manufacturing Powder
+MATCH (m:Medicine)-[:MANUFACTURES]->(:Product {form:'Powder'}) RETURN m.name;

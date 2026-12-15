@@ -1,0 +1,49 @@
+
+Q1.
+
+PART A: CENTER IMAGE WITH 2D TRANSFORMATIONS
+<!doctype html><html><head><meta charset="utf-8"><title>2D Image Transform</title>
+<style>body{min-height:100vh;display:grid;place-items:center;background:#f2f4f8}.photo{width:300px;transition:transform .5s}.photo:hover{transform:translateX(30px) rotate(12deg) scale(1.15)}</style></head>
+<body><img class="photo" src="https://picsum.photos/id/1015/600/400" alt="Landscape image"></body></html>
+
+
+
+
+
+
+
+
+Q2.
+
+Labels: Doctor(name,specialization), Hospital(name,area), Clinic(name,area), Person(name).
+Relationships: Doctor-[:VISITS]->Hospital; Doctor-[:OWNS]->Clinic;
+Person-[:REVIEWS {rating,comment}]->Doctor; Person-[:RECOMMENDS]->Doctor.
+CREATE (d1:Doctor {name:'Dr. Deshmukh',specialization:'Pediatrics'}),
+(d2:Doctor {name:'Dr. Kulkarni',specialization:'Orthopedic'}),
+(d3:Doctor {name:'Dr. Shah',specialization:'Gynaec'}),
+(d4:Doctor {name:'Dr. Pawar',specialization:'Pediatrics'}),
+(d5:Doctor {name:'Dr. More',specialization:'ENT'});
+CREATE (h1:Hospital {name:'Seren Hospital',area:'Seren Meadows'}),
+(h2:Hospital {name:'City Hospital',area:'Kothrud'}),
+(h3:Hospital {name:'Care Hospital',area:'Baner'}),
+(h4:Hospital {name:'Life Hospital',area:'Aundh'});
+CREATE (c1:Clinic {name:'Deshmukh Clinic',area:'Pune'});
+CREATE (p1:Person {name:'Asha'}),(p2:Person {name:'Ravi'}),(p3:Person {name:'Neha'});
+MATCH (d:Doctor {name:'Dr. Deshmukh'}),(h:Hospital) WHERE h.name IN ['Seren Hospital','City Hospital','Care Hospital'] CREATE (d)-[:VISITS]->(h);
+MATCH (d:Doctor {name:'Dr. Kulkarni'}),(h:Hospital) WHERE h.name IN ['City Hospital','Life Hospital'] CREATE (d)-[:VISITS]->(h);
+MATCH (d:Doctor {name:'Dr. Shah'}),(h:Hospital {name:'Care Hospital'}) CREATE (d)-[:VISITS]->(h);
+MATCH (d:Doctor {name:'Dr. Pawar'}),(h:Hospital {name:'Seren Hospital'}) CREATE (d)-[:VISITS]->(h);
+MATCH (d:Doctor {name:'Dr. More'}),(c:Clinic {name:'Deshmukh Clinic'}) CREATE (d)-[:OWNS]->(c);
+MATCH (p:Person {name:'Asha'}),(d:Doctor {name:'Dr. Deshmukh'}) CREATE (p)-[:RECOMMENDS]->(d),(p)-[:REVIEWS {rating:5}]->(d);
+MATCH (p:Person {name:'Ravi'}),(d:Doctor {name:'Dr. Pawar'}) CREATE (p)-[:RECOMMENDS]->(d);
+MATCH (p:Person {name:'Neha'}),(d:Doctor {name:'Dr. Deshmukh'}) CREATE (p)-[:RECOMMENDS]->(d);
+// Visualize
+MATCH (n)-[r]->(m) RETURN n,r,m;
+// a) Orthopedic doctors in an area (example Kothrud: doctors visiting hospitals there)
+MATCH (d:Doctor {specialization:'Orthopedic'})-[:VISITS]->(h:Hospital {area:'Kothrud'}) RETURN d.name;
+// b) Doctors of a specialization (example Pediatrics)
+MATCH (d:Doctor {specialization:'Pediatrics'}) RETURN d.name;
+// c) Most recommended Pediatrics in Seren Meadows
+MATCH (p:Person)-[:RECOMMENDS]->(d:Doctor {specialization:'Pediatrics'})-[:VISITS]->(:Hospital {area:'Seren Meadows'}) RETURN d.name,count(p) AS recommendations ORDER BY recommendations DESC LIMIT 1;
+// d) Doctors visiting more than two hospitals
+MATCH (d:Doctor)-[:VISITS]->(h:Hospital) WITH d,count(h) AS total WHERE total>2 RETURN d.name,total;

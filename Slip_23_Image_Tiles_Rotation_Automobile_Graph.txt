@@ -1,0 +1,50 @@
+Q1.
+
+
+<!doctype html><html><head><meta charset="utf-8"><title>Image Tiles and Rotation</title>
+<style>body{font-family:Arial;text-align:center;padding:20px}.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:650px;margin:20px auto}.gallery img{width:100%;height:130px;object-fit:cover;border:3px solid #ddd;transition:transform .4s}.gallery img:hover{transform:scale(1.06)}.rot{width:220px;transition:transform .4s}button{margin:8px;padding:8px 14px}</style></head>
+<body><h2>Image Tiles</h2><div class="gallery">
+<img src="https://picsum.photos/id/1015/300/200" alt="tile 1"><img src="https://picsum.photos/id/1016/300/200" alt="tile 2"><img src="https://picsum.photos/id/1018/300/200" alt="tile 3">
+<img src="https://picsum.photos/id/1020/300/200" alt="tile 4"><img src="https://picsum.photos/id/1024/300/200" alt="tile 5"><img src="https://picsum.photos/id/1035/300/200" alt="tile 6"></div>
+<h2>Rotate Image</h2><img id="pic" class="rot" src="https://picsum.photos/id/1015/500/350" alt="Rotating landscape"><br>
+<button onclick="rotate(-15)">Anticlockwise</button><button onclick="rotate(15)">Clockwise</button>
+<script>let angle=0;function rotate(n){angle+=n;document.getElementById('pic').style.transform=`rotate(${angle}deg)`;}</script></body></html>
+
+
+
+
+
+
+
+Q2.
+
+Labels: VehicleType(name,wheels,features), Customer(name), Person(name).
+Relationships: Customer-[:BOUGHT]->VehicleType; Person-[:RECOMMENDS]->VehicleType;
+Person-[:RATED {stars}]->VehicleType.
+CREATE (v1:VehicleType {name:'Two Wheeler',wheels:2,features:'Lightweight, fuel efficient'}),
+(v2:VehicleType {name:'Four Wheeler',wheels:4,features:'Family seating, safety features'}),
+(v3:VehicleType {name:'Electric Scooter',wheels:2,features:'Battery powered'}),
+(v4:VehicleType {name:'SUV',wheels:4,features:'High ground clearance'}),
+(v5:VehicleType {name:'Truck',wheels:6,features:'Heavy load capacity'});
+CREATE (c1:Customer {name:'Amit'}),(c2:Customer {name:'Neha'}),(c3:Customer {name:'Ravi'}),(c4:Customer {name:'Pooja'}),(c5:Customer {name:'Kiran'});
+CREATE (p1:Person {name:'Asha'}),(p2:Person {name:'Vijay'}),(p3:Person {name:'Meera'});
+MATCH (c:Customer {name:'Amit'}),(v:VehicleType {name:'Two Wheeler'}) CREATE (c)-[:BOUGHT]->(v);
+MATCH (c:Customer {name:'Neha'}),(v:VehicleType {name:'Four Wheeler'}) CREATE (c)-[:BOUGHT]->(v);
+MATCH (c:Customer {name:'Ravi'}),(v:VehicleType {name:'Two Wheeler'}) CREATE (c)-[:BOUGHT]->(v);
+MATCH (c:Customer {name:'Ravi'}),(v:VehicleType {name:'Four Wheeler'}) CREATE (c)-[:BOUGHT]->(v);
+MATCH (c:Customer {name:'Pooja'}),(v:VehicleType {name:'SUV'}) CREATE (c)-[:BOUGHT]->(v);
+MATCH (c:Customer {name:'Kiran'}),(v:VehicleType {name:'Electric Scooter'}) CREATE (c)-[:BOUGHT]->(v);
+MATCH (p:Person {name:'Asha'}),(v:VehicleType {name:'Two Wheeler'}) CREATE (p)-[:RECOMMENDS]->(v);
+MATCH (p:Person {name:'Vijay'}),(v:VehicleType {name:'Two Wheeler'}) CREATE (p)-[:RECOMMENDS]->(v);
+MATCH (p:Person {name:'Meera'}),(v:VehicleType {name:'Four Wheeler'}) CREATE (p)-[:RECOMMENDS]->(v);
+MATCH (p:Person {name:'Asha'}),(v:VehicleType {name:'SUV'}) CREATE (p)-[:RATED {stars:5}]->(v);
+// Visualize
+MATCH (n)-[r]->(m) RETURN n,r,m;
+// a) Characteristics of four-wheelers
+MATCH (v:VehicleType) WHERE v.wheels=4 RETURN v.name,v.features;
+// b) Customers who bought a two wheeler
+MATCH (c:Customer)-[:BOUGHT]->(v:VehicleType) WHERE v.wheels=2 RETURN DISTINCT c.name;
+// c) Customers who bought more than one vehicle type
+MATCH (c:Customer)-[:BOUGHT]->(v:VehicleType) WITH c,count(DISTINCT v) AS types WHERE types>1 RETURN c.name;
+// d) Most recommended vehicle type
+MATCH (:Person)-[:RECOMMENDS]->(v:VehicleType) RETURN v.name,count(*) AS recommendations ORDER BY recommendations DESC LIMIT 1;

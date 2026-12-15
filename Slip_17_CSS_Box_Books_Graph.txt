@@ -1,0 +1,52 @@
+Q1.
+
+
+<!doctype html><html><head><meta charset="utf-8"><title>CSS Box Model</title>
+<style>body{font-family:Arial;text-align:center}.outer{width:360px;height:250px;background:#ff7b22;border:3px solid black;margin:35px auto;padding:25px;box-sizing:border-box}.middle{background:#ffef00;border:3px solid black;height:100%;padding:25px;box-sizing:border-box}.inner{background:#ffef00;border:2px solid black;padding:12px;margin:15px auto;width:150px;font-weight:bold}</style></head>
+<body><div class="outer"><div class="middle"><div class="inner">M.Sc. (Computer Sci)</div><div class="inner">Academic Year<br>2023-24</div></div></div></body></html>
+
+
+
+
+
+
+
+
+Q2.
+
+
+Labels: Author(name), Book(title,type), Publisher(name), Reader(name).
+Relationships: Author-[:WROTE]->Book; Publisher-[:PUBLISHED]->Book;
+Reader-[:READ {rating,review}]->Book; Reader-[:RECOMMENDS]->Book.
+CREATE (a1:Author {name:'Anita'}),(a2:Author {name:'Rohan'}),(a3:Author {name:'Meera'}),
+(a4:Author {name:'Kunal'}),(a5:Author {name:'Sanjay'});
+CREATE (p1:Publisher {name:'Sage'}),(p2:Publisher {name:'National Press'}),(p3:Publisher {name:'North Star'}),
+(p4:Publisher {name:'Oxford'}),(p5:Publisher {name:'Pearson'});
+CREATE (b1:Book {title:'Space Comics',type:'Comics'}),(b2:Book {title:'Web Basics',type:'Text'}),
+(b3:Book {title:'History Reference',type:'Reference'}),(b4:Book {title:'Funny Comics',type:'Comics'}),
+(b5:Book {title:'Data Science',type:'Text'});
+MATCH (a:Author {name:'Anita'}),(b:Book {title:'Space Comics'}) CREATE (a)-[:WROTE]->(b);
+MATCH (a:Author {name:'Rohan'}),(b:Book {title:'Web Basics'}) CREATE (a)-[:WROTE]->(b);
+MATCH (a:Author {name:'Meera'}),(b:Book {title:'Funny Comics'}) CREATE (a)-[:WROTE]->(b);
+MATCH (a:Author {name:'Kunal'}),(b:Book {title:'Data Science'}) CREATE (a)-[:WROTE]->(b);
+MATCH (p:Publisher {name:'Sage'}),(b:Book {title:'Space Comics'}) CREATE (p)-[:PUBLISHED]->(b);
+MATCH (p:Publisher {name:'Sage'}),(b:Book {title:'Web Basics'}) CREATE (p)-[:PUBLISHED]->(b);
+MATCH (p:Publisher {name:'National Press'}),(b:Book {title:'History Reference'}) CREATE (p)-[:PUBLISHED]->(b);
+MATCH (p:Publisher {name:'North Star'}),(b:Book {title:'Funny Comics'}) CREATE (p)-[:PUBLISHED]->(b);
+MATCH (p:Publisher {name:'Pearson'}),(b:Book {title:'Data Science'}) CREATE (p)-[:PUBLISHED]->(b);
+CREATE (r1:Reader {name:'Asha'}),(r2:Reader {name:'Vijay'}),(r3:Reader {name:'Neha'}),(r4:Reader {name:'Ravi'}),(r5:Reader {name:'Pooja'});
+MATCH (r:Reader {name:'Asha'}),(b:Book {title:'Space Comics'}) CREATE (r)-[:READ {rating:5}]->(b);
+MATCH (r:Reader {name:'Vijay'}),(b:Book {title:'Space Comics'}) CREATE (r)-[:READ {rating:4}]->(b);
+MATCH (r:Reader {name:'Neha'}),(b:Book {title:'Web Basics'}) CREATE (r)-[:READ {rating:4}]->(b);
+MATCH (r:Reader {name:'Ravi'}),(b:Book {title:'Funny Comics'}) CREATE (r)-[:READ {rating:3}]->(b);
+MATCH (r:Reader {name:'Pooja'}),(b:Book {title:'Data Science'}) CREATE (r)-[:READ {rating:5}]->(b);
+// Visualize
+MATCH (n)-[r]->(m) RETURN n,r,m;
+// a) Authors who wrote Comics
+MATCH (a:Author)-[:WROTE]->(b:Book {type:'Comics'}) RETURN DISTINCT a.name;
+// b) Number of readers of books published by Sage
+MATCH (:Publisher {name:'Sage'})-[:PUBLISHED]->(b:Book)<-[:READ]-(r:Reader) RETURN count(DISTINCT r);
+// c) Publishers whose name starts N
+MATCH (p:Publisher) WHERE p.name STARTS WITH 'N' RETURN p.name;
+// d) People rating >=3 for a specified book (example Space Comics)
+MATCH (r:Reader)-[x:READ]->(:Book {title:'Space Comics'}) WHERE x.rating>=3 RETURN r.name;

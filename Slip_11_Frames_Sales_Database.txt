@@ -1,0 +1,60 @@
+Q1.
+
+index.html:
+<!doctype html><html><head><title>Company Frames</title></head>
+<frameset rows="18%,82%"><frame src="top.html" name="top">
+<frameset cols="25%,75%"><frame src="menu.html" name="menu"><frame src="details.html" name="content"></frameset>
+</frameset></html>
+top.html:
+<!doctype html><html><body style="background:#173c65;color:white;text-align:center"><h1>ABC Company</h1></body></html>
+menu.html:
+<!doctype html><html><body><h3>Departments</h3>
+<a href="details.html#sales" target="content">Sales</a><br>
+<a href="details.html#hr" target="content">HR</a><br>
+<a href="details.html#it" target="content">IT</a></body></html>
+details.html:
+<!doctype html><html><body><h2 id="sales">Sales Department</h2><p>Sales and customer relations.</p>
+<h2 id="hr">HR Department</h2><p>Recruitment and employee welfare.</p>
+<h2 id="it">IT Department</h2><p>Technology and infrastructure.</p></body></html>
+Note: frameset is obsolete in HTML5 but included because the question explicitly asks for frames; modern alternative is iframe.
+
+
+
+
+
+
+Q2.
+
+use SalesDB
+db.products.insertMany([
+ {_id:1,name:"Laptop",price:60000,qty:20},{_id:2,name:"Mouse",price:800,qty:100},
+ {_id:3,name:"Printer",price:12000,qty:15},{_id:4,name:"Keyboard",price:1500,qty:80},
+ {_id:5,name:"Monitor",price:14000,qty:25}
+])
+db.customers.insertMany([
+ {_id:1,name:"Mr. Rajiv",city:"Pune"},{_id:2,name:"Asha",city:"Mumbai"},
+ {_id:3,name:"Neha",city:"Nashik"},{_id:4,name:"Ravi",city:"Pune"},
+ {_id:5,name:"Kiran",city:"Delhi"}
+])
+db.orders.insertMany([
+ {_id:101,customerId:1,productIds:[1,2],value:60800,processed:true},
+ {_id:102,customerId:2,productIds:[3],value:12000,processed:false},
+ {_id:103,customerId:3,productIds:[4,2],value:2300,processed:true},
+ {_id:104,customerId:4,productIds:[5],value:14000,processed:false},
+ {_id:105,customerId:1,productIds:[1],value:60000,processed:true}
+])
+db.invoices.insertMany([
+ {_id:201,orderId:101,invoiceNo:"INV-101",amount:60800},
+ {_id:202,orderId:103,invoiceNo:"INV-103",amount:2300},
+ {_id:203,orderId:105,invoiceNo:"INV-105",amount:60000},
+ {_id:204,orderId:102,invoiceNo:"INV-102",amount:12000},
+ {_id:205,orderId:104,invoiceNo:"INV-104",amount:14000}
+])
+// a) All products in inventory
+db.products.find()
+// b) Orders value > 20000
+db.orders.find({value:{$gt:20000}})
+// c) Orders not processed (no invoice generated)
+db.orders.find({processed:false})
+// d) Orders and invoice for Mr. Rajiv
+db.orders.aggregate([{$lookup:{from:"customers",localField:"customerId",foreignField:"_id",as:"c"}},{$unwind:"$c"},{$match:{"c.name":"Mr. Rajiv"}},{$lookup:{from:"invoices",localField:"_id",foreignField:"orderId",as:"invoice"}}])

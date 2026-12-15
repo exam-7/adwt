@@ -1,0 +1,48 @@
+Q1.
+
+<!doctype html><html><head><meta charset="utf-8"><title>Download Progress</title>
+<style>.track{width:400px;max-width:100%;height:28px;background:#ddd;border-radius:6px;overflow:hidden}.bar{height:100%;width:0;background:#198754;transition:width .3s}body{font-family:Arial;padding:30px}</style></head>
+<body><h2>File Download</h2><button id="start">Start Download</button><p id="status">0%</p><div class="track"><div id="bar" class="bar"></div></div>
+<script>
+let value=0,timer;
+document.getElementById('start').addEventListener('click',()=>{
+ clearInterval(timer);value=0;const bar=document.getElementById('bar'),status=document.getElementById('status');
+ bar.style.width='0%';status.textContent='0%';
+ timer=setInterval(()=>{value=Math.min(100,value+10);bar.style.width=value+'%';status.textContent=value+'%';
+ if(value%30===0)bar.style.background=value%60===0?'#dc3545':'#0d6efd';
+ if(value===100)clearInterval(timer);
+ },1000);
+});
+</script></body></html>
+
+
+
+
+
+
+Q2.
+
+Labels: Laptop(model,brand,price,ram,storage), Customer(name).
+Relationships: Customer-[:BOUGHT {purchaseDate}]->Laptop; Customer-[:RECOMMENDS]->Laptop;
+Customer-[:RATED {stars}]->Laptop.
+CREATE (l1:Laptop {model:'Inspiron 15',brand:'DELL',price:65000,ram:'8GB',storage:'512GB'}),
+(l2:Laptop {model:'XPS 13',brand:'DELL',price:120000,ram:'16GB',storage:'1TB'}),
+(l3:Laptop {model:'Pavilion',brand:'HP',price:58000,ram:'8GB',storage:'512GB'}),
+(l4:Laptop {model:'ThinkPad',brand:'Lenovo',price:85000,ram:'16GB',storage:'512GB'}),
+(l5:Laptop {model:'MacBook Air',brand:'Apple',price:110000,ram:'8GB',storage:'256GB'});
+CREATE (c1:Customer {name:'Amit'}),(c2:Customer {name:'Neha'}),(c3:Customer {name:'Ravi'}),(c4:Customer {name:'Pooja'}),(c5:Customer {name:'Kiran'});
+MATCH (c:Customer {name:'Amit'}),(l:Laptop {model:'Inspiron 15'}) CREATE (c)-[:BOUGHT {purchaseDate:date('2023-01-26')}]->(l),(c)-[:RATED {stars:5}]->(l);
+MATCH (c:Customer {name:'Neha'}),(l:Laptop {model:'XPS 13'}) CREATE (c)-[:BOUGHT {purchaseDate:date('2023-02-01')}]->(l),(c)-[:RECOMMENDS]->(l);
+MATCH (c:Customer {name:'Ravi'}),(l:Laptop {model:'Pavilion'}) CREATE (c)-[:BOUGHT {purchaseDate:date('2023-01-26')}]->(l),(c)-[:RATED {stars:4}]->(l);
+MATCH (c:Customer {name:'Pooja'}),(l:Laptop {model:'ThinkPad'}) CREATE (c)-[:BOUGHT {purchaseDate:date('2023-03-10')}]->(l),(c)-[:RECOMMENDS]->(l);
+MATCH (c:Customer {name:'Kiran'}),(l:Laptop {model:'MacBook Air'}) CREATE (c)-[:BOUGHT {purchaseDate:date('2023-01-26')}]->(l),(c)-[:RECOMMENDS]->(l);
+// Graph view
+MATCH (c:Customer)-[r]->(l:Laptop) RETURN c,r,l;
+// a) Characteristics of a named laptop (example Inspiron 15)
+MATCH (l:Laptop {model:'Inspiron 15'}) RETURN l;
+// b) Customers who bought a DELL laptop
+MATCH (c:Customer)-[:BOUGHT]->(l:Laptop {brand:'DELL'}) RETURN DISTINCT c.name;
+// c) Customers who purchased on 26 Jan 2023
+MATCH (c:Customer)-[b:BOUGHT]->(l:Laptop) WHERE b.purchaseDate=date('2023-01-26') RETURN c.name;
+// d) Most recommended device
+MATCH (c:Customer)-[:RECOMMENDS]->(l:Laptop) RETURN l.model,count(c) AS recommendations ORDER BY recommendations DESC LIMIT 1;

@@ -1,0 +1,41 @@
+Q1.
+
+<!doctype html><html><head><meta charset="utf-8"><title>List of Persons</title>
+<style>
+table{width:100%;border:1px solid #333;border-radius:10px;border-spacing:0;overflow:hidden}
+th,td{border:1px solid #555;padding:9px;text-align:left}
+caption{font-weight:bold;padding:8px}
+</style></head><body>
+<table><caption>List of Persons</caption><thead><tr><th>Srno</th><th>Person Name</th><th>Age</th><th>Country</th></tr></thead>
+<tbody><tr><td>1</td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td></tr></tbody></table>
+</body></html>
+
+
+
+
+Q2.
+
+PART B: MONGODB PROJECT AND EMPLOYEE DATABASE
+use ProjectDB
+db.projects.insertMany([
+ {_id:1,name:"ERP Upgrade",project_type:"Software",durationMonths:6},
+ {_id:2,name:"Website Revamp",project_type:"Web",durationMonths:2},
+ {_id:3,name:"Mobile App",project_type:"Software",durationMonths:5},
+ {_id:4,name:"Network Setup",project_type:"Infrastructure",durationMonths:4},
+ {_id:5,name:"Data Migration",project_type:"Database",durationMonths:3}
+])
+db.employees.insertMany([
+ {_id:1,name:"Mr. Patil",designation:"Developer",projectIds:[1,3]},
+ {_id:2,name:"Asha",designation:"Tester",projectIds:[1,2]},
+ {_id:3,name:"Rohan",designation:"Analyst",projectIds:[3,4]},
+ {_id:4,name:"Neha",designation:"Admin",projectIds:[4,5]},
+ {_id:5,name:"Kunal",designation:"Developer",projectIds:[1,5]}
+])
+// a) Projects of a given type (example Software)
+db.projects.find({project_type:"Software"},{name:1,_id:0})
+// b) Projects duration > 3 months
+db.projects.find({durationMonths:{$gt:3}})
+// c) Count employees working on a project (example ERP Upgrade)
+db.employees.countDocuments({projectIds:1})
+// d) Projects on which Mr. Patil works
+db.projects.find({_id:{$in:db.employees.findOne({name:"Mr. Patil"}).projectIds}},{name:1,_id:0})

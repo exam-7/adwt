@@ -1,0 +1,52 @@
+Q1.
+
+<!doctype html><html><head><meta charset="utf-8"><title>Download</title>
+<style>.track{height:26px;background:#ddd;border-radius:5px;overflow:hidden;max-width:420px}.bar{height:100%;width:0;background:#0d6efd;transition:width .2s}</style></head>
+<body style="font-family:Arial;padding:30px"><h2>Download File</h2><button id="go">Start Download</button>
+<p id="pct">0%</p><div class="track"><div id="bar" class="bar"></div></div>
+<script>
+let timer;document.getElementById('go').onclick=()=>{clearInterval(timer);let n=0;
+const bar=document.getElementById('bar'),pct=document.getElementById('pct');bar.style.width='0%';pct.textContent='0%';
+timer=setInterval(()=>{n+=5;bar.style.width=n+'%';pct.textContent=n+'%';
+if(n===100){clearInterval(timer);alert('Download completed');}},1000);};
+</script></body></html>
+
+
+
+
+
+Q2.
+
+
+Labels: Customer(name), Product(name,type,category), Supplier(name), Purchase(date,qty).
+Relationships: Customer-[:PURCHASED]->Purchase; Purchase-[:CONTAINS]->Product;
+Supplier-[:SUPPLIES]->Product; Customer-[:RATES {stars}]->Product; Customer-[:RECOMMENDS]->Product.
+CREATE (p1:Product {name:'Rose',type:'Flowering',category:'Flower'}),
+(p2:Product {name:'Jasmine',type:'Flowering',category:'Flower'}),
+(p3:Product {name:'Money Plant',type:'Indoor',category:'Creeper'}),
+(p4:Product {name:'Bougainvillea',type:'Flowering',category:'Creeper'}),
+(p5:Product {name:'Tulsi',type:'Medicinal',category:'Herb'});
+CREATE (s1:Supplier {name:'Green Farms'}),(s2:Supplier {name:'Plant World'}),(s3:Supplier {name:'Nature Supply'});
+CREATE (c1:Customer {name:'Asha'}),(c2:Customer {name:'Ravi'}),(c3:Customer {name:'Neha'}),(c4:Customer {name:'Amit'}),(c5:Customer {name:'Pooja'});
+CREATE (x1:Purchase {date:date(),qty:600}),(x2:Purchase {date:date(),qty:550}),(x3:Purchase {date:date(),qty:200});
+MATCH (s:Supplier {name:'Green Farms'}),(p:Product {name:'Rose'}) CREATE (s)-[:SUPPLIES]->(p);
+MATCH (s:Supplier {name:'Green Farms'}),(p:Product {name:'Jasmine'}) CREATE (s)-[:SUPPLIES]->(p);
+MATCH (s:Supplier {name:'Plant World'}),(p:Product {name:'Money Plant'}) CREATE (s)-[:SUPPLIES]->(p);
+MATCH (s:Supplier {name:'Plant World'}),(p:Product {name:'Bougainvillea'}) CREATE (s)-[:SUPPLIES]->(p);
+MATCH (s:Supplier {name:'Nature Supply'}),(p:Product {name:'Tulsi'}) CREATE (s)-[:SUPPLIES]->(p);
+MATCH (c:Customer {name:'Asha'}),(x:Purchase {qty:600}),(p:Product {name:'Rose'}) CREATE (c)-[:PURCHASED]->(x)-[:CONTAINS]->(p);
+MATCH (c:Customer {name:'Ravi'}),(x:Purchase {qty:550}),(p:Product {name:'Jasmine'}) CREATE (c)-[:PURCHASED]->(x)-[:CONTAINS]->(p);
+MATCH (c:Customer {name:'Neha'}),(x:Purchase {qty:200}),(p:Product {name:'Tulsi'}) CREATE (c)-[:PURCHASED]->(x)-[:CONTAINS]->(p);
+MATCH (c:Customer {name:'Asha'}),(p:Product {name:'Rose'}) CREATE (c)-[:RECOMMENDS]->(p);
+MATCH (c:Customer {name:'Ravi'}),(p:Product {name:'Rose'}) CREATE (c)-[:RECOMMENDS]->(p);
+MATCH (c:Customer {name:'Neha'}),(p:Product {name:'Bougainvillea'}) CREATE (c)-[:RECOMMENDS]->(p);
+// Visualize
+MATCH (n)-[r]->(m) RETURN n,r,m;
+// a) Plant types
+MATCH (p:Product) RETURN DISTINCT p.type;
+// b) Popular flowering plants (most purchased/recommended count)
+MATCH (c:Customer)-[:RECOMMENDS|PURCHASED*1..2]->(p:Product {type:'Flowering'}) RETURN p.name,count(*) AS popularity ORDER BY popularity DESC;
+// c) Plants sold qty >500 in last 2 days
+MATCH (c:Customer)-[:PURCHASED]->(x:Purchase)-[:CONTAINS]->(p:Product) WHERE x.qty>500 AND x.date>=date()-duration('P2D') RETURN DISTINCT p.name;
+// d) Suppliers in decreasing order supplying Creepers
+MATCH (s:Supplier)-[:SUPPLIES]->(p:Product {category:'Creeper'}) RETURN s.name,count(p) AS supplied ORDER BY supplied DESC;

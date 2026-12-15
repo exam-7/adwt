@@ -1,0 +1,44 @@
+Q1.
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>My Web Page</title>
+<style>body{font-family:Arial;margin:0}header,footer{background:#123b60;color:white;padding:18px;text-align:center}nav{background:#ddd;padding:12px}main{display:flex;gap:20px;padding:20px}aside{width:25%;background:#f2f2f2;padding:15px}section{flex:1}img{max-width:100%}</style></head>
+<body><header><h1>ABC Company</h1><p>Welcome to our website</p></header>
+<nav><a href="#home">Home</a> | <a href="#services">Services</a> | <a href="#contact">Contact</a></nav>
+<main><aside><h3>Quick Links</h3><a href="#services">Our Services</a></aside>
+<section id="home"><h2>About Us</h2><p>We provide quality services to our customers.</p><img src="https://picsum.photos/700/220" alt="Banner">
+<h2 id="services">Services</h2><ul><li>Consulting</li><li>Support</li></ul></section></main>
+<footer id="contact">Contact: info@example.com</footer></body></html>
+
+
+
+
+
+
+Q2.
+
+use PolicyDB
+db.companies.insertMany([
+ {_id:1,name:"LifeSecure"},{_id:2,name:"FutureLife"},{_id:3,name:"Trust Insurance"},
+ {_id:4,name:"SafeLife"},{_id:5,name:"National Life"}
+])
+db.policies.insertMany([
+ {_id:1,name:"Komal Jeevan",companyId:1,policyType:"Monthly",premium:1200},
+ {_id:2,name:"Family Care",companyId:2,policyType:"Half Yearly",premium:6000},
+ {_id:3,name:"Child Future",companyId:3,policyType:"Monthly",premium:1500},
+ {_id:4,name:"Secure Life",companyId:4,policyType:"Yearly",premium:12000},
+ {_id:5,name:"Senior Plan",companyId:5,policyType:"Half Yearly",premium:5000}
+])
+db.customers.insertMany([
+ {_id:1,name:"Amit",policyIds:[1,2]}, {_id:2,name:"Neha",policyIds:[1]},
+ {_id:3,name:"Ravi",policyIds:[3,4]}, {_id:4,name:"Pooja",policyIds:[2,5]},
+ {_id:5,name:"Kiran",policyIds:[4,5]}
+])
+// a) Customers who have taken Komal Jeevan
+db.customers.aggregate([{$lookup:{from:"policies",localField:"policyIds",foreignField:"_id",as:"policies"}},
+ {$match:{"policies.name":"Komal Jeevan"}}])
+// b) Average premium amount
+db.policies.aggregate([{$group:{_id:null,averagePremium:{$avg:"$premium"}}}])
+// c) Increase premium by 5% for Monthly policies
+db.policies.updateMany({policyType:"Monthly"},[{$set:{premium:{$multiply:["$premium",1.05]}}}])
+// d) Count customers having Half Yearly policy
+db.customers.aggregate([{$lookup:{from:"policies",localField:"policyIds",foreignField:"_id",as:"p"}},
+ {$match:{"p.policyType":"Half Yearly"}},{$count:"customerCount"}])

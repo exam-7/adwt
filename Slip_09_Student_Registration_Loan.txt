@@ -1,0 +1,43 @@
+Q1.
+
+<!doctype html><html><head><meta charset="utf-8"><title>Student Registration</title>
+<style>body{font-family:Arial;background:#eef3f8}.card{max-width:520px;margin:25px auto;background:white;padding:24px;border-radius:12px;box-shadow:0 3px 12px #bbb}label{display:block;margin-top:12px}input,select,textarea{width:100%;padding:9px;margin-top:4px;box-sizing:border-box}button{margin-top:16px;padding:10px 22px}</style></head>
+<body><form class="card"><h2>College Admission Form</h2>
+<label>Student Name<input type="search" required></label><label>Email<input type="email" required></label>
+<label>Date of Birth<input type="date"></label><label>Mobile<input type="tel"></label>
+<label>Course<select><option>M.Sc. Computer Science</option><option>MCA</option><option>BCA</option></select></label>
+<label>Address<textarea rows="3"></textarea></label><button>Register</button><button type="reset">Reset</button>
+</form></body></html>
+
+
+
+
+
+Q2.
+
+use CustomerLoanDB
+db.customers.insertMany([
+ {_id:1,name:"Deepak Patil",address:"Pune",city:"Pimpri",phone:"9000000001"},
+ {_id:2,name:"Dinesh Shah",address:"Mumbai",city:"Pimpri",phone:"9000000002"},
+ {_id:3,name:"Amit Joshi",address:"Nashik",city:"Nashik",phone:"9000000003"},
+ {_id:4,name:"Mr. Patil",address:"Old Pune",city:"Pune",phone:"9000000004"},
+ {_id:5,name:"Divya More",address:"Pimpri",city:"Pimpri",phone:"9000000005"},
+ {_id:6,name:"Kavita Rao",address:"Thane",city:"Thane",phone:"9000000006"}
+])
+db.loans.insertMany([
+ {_id:11,customerId:1,loanType:"Home",loan_amt:500000,city:"Pimpri"},
+ {_id:12,customerId:2,loanType:"Car",loan_amt:250000,city:"Pimpri"},
+ {_id:13,customerId:3,loanType:"Education",loan_amt:100000,city:"Nashik"},
+ {_id:14,customerId:4,loanType:"Business",loan_amt:900000,city:"Pune"},
+ {_id:15,customerId:5,loanType:"Personal",loan_amt:150000,city:"Pimpri"},
+ {_id:16,customerId:6,loanType:"Home",loan_amt:700000,city:"Thane"}
+])
+// a) Customer names starting with D
+db.customers.find({name:/^D/i})
+// b) Customer names in descending order who borrowed from Pimpri
+db.loans.aggregate([{$match:{city:"Pimpri"}},{$lookup:{from:"customers",localField:"customerId",foreignField:"_id",as:"c"}},
+ {$unwind:"$c"},{$sort:{"c.name":-1}},{$project:{_id:0,name:"$c.name"}}])
+// c) Customer details with maximum loan amount
+db.loans.aggregate([{$sort:{loan_amt:-1}},{$limit:1},{$lookup:{from:"customers",localField:"customerId",foreignField:"_id",as:"customer"}},{$unwind:"$customer"}])
+// d) Update address of Mr. Patil with loan_amt > 100000
+db.loans.aggregate([{$match:{loan_amt:{$gt:100000}}},{$lookup:{from:"customers",localField:"customerId",foreignField:"_id",as:"c"}},{$unwind:"$c"},{$match:{"c.name":"Mr. Patil"}},{$project:{customerId:1}}]).forEach(x=>db.customers.updateOne({_id:x.customerId},{$set:{address:"New Updated Address"}}))

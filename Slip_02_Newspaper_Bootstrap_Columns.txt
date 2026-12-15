@@ -1,0 +1,50 @@
+Q1.
+
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three Columns</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head><body><div class="container mt-4"><div class="row g-3">
+<div class="col-md-4"><div class="p-4 bg-primary text-white">Column One</div></div>
+<div class="col-md-4"><div class="p-4 bg-success text-white">Column Two</div></div>
+<div class="col-md-4"><div class="p-4 bg-warning">Column Three</div></div>
+</div></div></body></html>
+
+
+
+
+Q2.
+
+
+PART B: MONGODB NEWSPAPER DATABASE
+use NewspaperDB
+db.publishers.insertMany([
+ {_id:1,name:"Lokmat Media",state:"Maharashtra",city:"Nashik"},
+ {_id:2,name:"Gujarat Samachar Ltd",state:"Gujarat",city:"Ahmedabad"},
+ {_id:3,name:"Divya Bhaskar Group",state:"Gujarat",city:"Surat"},
+ {_id:4,name:"Sakal Media",state:"Maharashtra",city:"Pune"},
+ {_id:5,name:"Sandesh Publications",state:"Gujarat",city:"Vadodara"}
+])
+db.cities.insertMany([
+ {_id:1,name:"Nashik",state:"Maharashtra"}, {_id:2,name:"Pune",state:"Maharashtra"},
+ {_id:3,name:"Ahmedabad",state:"Gujarat"}, {_id:4,name:"Surat",state:"Gujarat"},
+ {_id:5,name:"Mumbai",state:"Maharashtra"}
+])
+db.newspapers.insertMany([
+ {_id:1,name:"Lokmat",language:"Marathi",city:"Nashik",publisherId:1,sale:85000},
+ {_id:2,name:"Maharashtra Times",language:"Marathi",city:"Pune",publisherId:4,sale:92000},
+ {_id:3,name:"Gujarat Samachar",language:"Gujarati",city:"Ahmedabad",publisherId:2,sale:78000},
+ {_id:4,name:"Divya Bhaskar",language:"Gujarati",city:"Surat",publisherId:3,sale:99000},
+ {_id:5,name:"Sakal",language:"Marathi",city:"Mumbai",publisherId:4,sale:70000}
+])
+// a) Newspapers available in Nashik
+db.newspapers.find({city:"Nashik"})
+// b) Marathi newspapers
+db.newspapers.find({language:"Marathi"})
+// c) Number of publishers in Gujarat
+db.publishers.countDocuments({state:"Gujarat"})
+// d) Cursor: newspapers with highest sale in Maharashtra
+const c = db.newspapers.aggregate([
+ {$match:{city:{$in:["Nashik","Pune","Mumbai"]}}},
+ {$sort:{sale:-1}}
+])
+c.forEach(printjson)

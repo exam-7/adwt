@@ -1,0 +1,49 @@
+Q1.
+
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registration Form</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"></head>
+<body class="bg-light"><div class="container my-4"><div class="card mx-auto" style="max-width:520px"><div class="card-header text-center fw-bold">Registration Form</div>
+<div class="card-body"><form class="row g-3">
+<div class="col-4"><label class="form-label">First Name</label></div><div class="col-8"><input class="form-control" required></div>
+<div class="col-4"><label class="form-label">Last Name</label></div><div class="col-8"><input class="form-control"></div>
+<div class="col-4"><label class="form-label">Department / Office</label></div><div class="col-8"><select class="form-select"><option>Department of IT</option><option>HR</option></select></div>
+<div class="col-4"><label class="form-label">Username</label></div><div class="col-8"><input class="form-control"></div>
+<div class="col-4"><label class="form-label">Password</label></div><div class="col-8"><input type="password" class="form-control"></div>
+<div class="col-4"><label class="form-label">Confirm Password</label></div><div class="col-8"><input type="password" class="form-control"></div>
+<div class="col-4"><label class="form-label">E-Mail</label></div><div class="col-8"><input type="email" class="form-control"></div>
+<div class="col-4"><label class="form-label">Contact No.</label></div><div class="col-8"><input type="tel" class="form-control"></div>
+<div class="col-12 text-center"><button class="btn btn-warning">Submit</button></div></form></div></div></div></body></html>
+
+
+
+
+Q2.
+
+
+Labels: Movie(title,year,business,awards), Actor(name).
+Relationship: (Actor)-[:ACTED_IN {role}]->(Movie).
+CREATE (m1:Movie {title:'Pathaan',year:2023,business:1000,awards:3}),
+(m2:Movie {title:'Jawan',year:2023,business:1200,awards:4}),
+(m3:Movie {title:'DDLJ',year:1995,business:500,awards:8}),
+(m4:Movie {title:'Swades',year:2004,business:300,awards:2}),
+(m5:Movie {title:'Chennai Express',year:2013,business:700,awards:3});
+CREATE (a1:Actor {name:'Shahrukh Khan'}),(a2:Actor {name:'Deepika Padukone'}),
+(a3:Actor {name:'Nayanthara'}),(a4:Actor {name:'Kajol'}),(a5:Actor {name:'Akshay Kumar'});
+MATCH (a:Actor {name:'Shahrukh Khan'}),(m:Movie {title:'Pathaan'}) CREATE (a)-[:ACTED_IN {role:'Lead'}]->(m);
+MATCH (a:Actor {name:'Deepika Padukone'}),(m:Movie {title:'Pathaan'}) CREATE (a)-[:ACTED_IN {role:'Lead'}]->(m);
+MATCH (a:Actor {name:'Shahrukh Khan'}),(m:Movie {title:'Jawan'}) CREATE (a)-[:ACTED_IN {role:'Lead'}]->(m);
+MATCH (a:Actor {name:'Nayanthara'}),(m:Movie {title:'Jawan'}) CREATE (a)-[:ACTED_IN {role:'Lead'}]->(m);
+MATCH (a:Actor {name:'Shahrukh Khan'}),(m:Movie {title:'DDLJ'}) CREATE (a)-[:ACTED_IN {role:'Lead'}]->(m);
+MATCH (a:Actor {name:'Kajol'}),(m:Movie {title:'DDLJ'}) CREATE (a)-[:ACTED_IN {role:'Lead'}]->(m);
+MATCH (a:Actor {name:'Shahrukh Khan'}),(m:Movie {title:'Swades'}) CREATE (a)-[:ACTED_IN {role:'Lead'}]->(m);
+MATCH (a:Actor {name:'Akshay Kumar'}),(m:Movie {title:'Chennai Express'}) CREATE (a)-[:ACTED_IN {role:'Guest'}]->(m);
+// Graph view
+MATCH (a:Actor)-[r:ACTED_IN]->(m:Movie) RETURN a,r,m;
+// a) Highest business
+MATCH (m:Movie) RETURN m ORDER BY m.business DESC LIMIT 1;
+// b) Movie with actors
+MATCH (m:Movie)<-[:ACTED_IN]-(a:Actor) RETURN m.title,collect(a.name) AS actors;
+// c) Movies of Shahrukh Khan
+MATCH (:Actor {name:'Shahrukh Khan'})-[:ACTED_IN]->(m:Movie) RETURN m.title;
+// d) Movies with >2 awards
+MATCH (m:Movie) WHERE m.awards>2 RETURN m.title,m.awards;

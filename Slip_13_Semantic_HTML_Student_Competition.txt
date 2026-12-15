@@ -1,0 +1,39 @@
+Q1.
+
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Semantic Page</title>
+<style>body{font-family:Arial;margin:0}header,footer{padding:18px;background:#173b60;color:white;text-align:center}nav{background:#ddd;padding:12px}main{display:flex;gap:18px;padding:18px}section{flex:3}aside{flex:1;background:#f2f2f2;padding:15px}</style></head>
+<body><header><h1>My Learning Portal</h1></header><nav><a href="#">Home</a> | <a href="#">Courses</a> | <a href="#">Contact</a></nav>
+<main><section><h2>Welcome</h2><p>Learn web development with HTML5.</p><article><h3>HTML5</h3><p>HTML provides semantic page structure.</p></article></section>
+<aside><h3>Announcements</h3><p>Practical examination resources available.</p></aside></main><footer>© 2025 Learning Portal</footer></body></html>
+
+
+
+
+
+
+Q2.
+
+use CompetitionDB
+db.students.insertMany([
+ {_id:1,name:"Amit",class:"FY"},{_id:2,name:"Neha",class:"SY"},{_id:3,name:"Ravi",class:"FY"},
+ {_id:4,name:"Pooja",class:"TY"},{_id:5,name:"Kiran",class:"FY"},{_id:6,name:"Meera",class:"SY"}
+])
+db.competitions.insertMany([
+ {_id:1,name:"Programming"},{_id:2,name:"E-Rangoli"},{_id:3,name:"Quiz"},
+ {_id:4,name:"Dance"},{_id:5,name:"Poster Making"}
+])
+db.participations.insertMany([
+ {_id:1,studentId:1,competitionId:1,rank:1},{_id:2,studentId:2,competitionId:1,rank:2},
+ {_id:3,studentId:3,competitionId:2,rank:1},{_id:4,studentId:4,competitionId:2,rank:2},
+ {_id:5,studentId:5,competitionId:3,rank:1},{_id:6,studentId:6,competitionId:3,rank:2},
+ {_id:7,studentId:1,competitionId:4,rank:2},{_id:8,studentId:3,competitionId:1,rank:3},
+ {_id:9,studentId:5,competitionId:2,rank:3},{_id:10,studentId:2,competitionId:5,rank:1}
+])
+// a) Average participants per competition
+db.participations.aggregate([{$group:{_id:"$competitionId",participants:{$sum:1}}},{$group:{_id:null,averageParticipants:{$avg:"$participants"}}}])
+// b) Number of students in Programming competition
+db.participations.aggregate([{$lookup:{from:"competitions",localField:"competitionId",foreignField:"_id",as:"c"}},{$match:{"c.name":"Programming"}},{$count:"students"}])
+// c) First three winners of each competition
+db.participations.aggregate([{$sort:{competitionId:1,rank:1}},{$group:{_id:"$competitionId",winners:{$push:"$studentId"}}},{$project:{winners:{$slice:["$winners",3]}}}])
+// d) FY students in E-Rangoli
+db.participations.aggregate([{$lookup:{from:"competitions",localField:"competitionId",foreignField:"_id",as:"c"}},{$lookup:{from:"students",localField:"studentId",foreignField:"_id",as:"s"}},{$match:{"c.name":"E-Rangoli","s.class":"FY"}}])

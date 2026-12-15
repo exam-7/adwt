@@ -1,0 +1,65 @@
+CS-511-MJP — SLIP 01
+PART A: HTML5 PROJECT MANAGEMENT FORM (10 MARKS)
+Save as project.html and open in a browser.
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Management</title>
+<style>
+h2 { font-size: 6pt; color: red; text-align: center; }
+body { background: yellow; font-family: Arial, sans-serif; }
+form { width: 360px; margin: 20px auto; padding: 18px; background: #63e8e4; }
+.row { display: grid; grid-template-columns: 115px 1fr; gap: 8px; margin: 12px 0; align-items: center; }
+input, select, textarea { width: 100%; box-sizing: border-box; padding: 7px; }
+button { padding: 8px 18px; margin: 8px; border: 0; color: white; }
+.submit { background: #28a745; } .clear { background: #4777df; }
+</style></head>
+<body>
+<h2>Project Management</h2>
+<form>
+<div class="row"><label>Project Name</label><input required placeholder="project name"></div>
+<div class="row"><label>Assigned to</label><select><option>Er Merry Petitions</option><option>Team A</option></select></div>
+<div class="row"><label>Start Date</label><input type="date"></div>
+<div class="row"><label>End Date</label><input type="date"></div>
+<div class="row"><label>Priority</label><span><label><input type="radio" name="p"> High</label> <label><input type="radio" name="p"> Average</label> <label><input type="radio" name="p"> Low</label></span></div>
+<div class="row"><label>Description</label><textarea rows="3"></textarea></div>
+<button class="submit" type="submit">Submit</button><button class="clear" type="reset">Clear</button>
+</form></body></html>
+
+PART B: MONGODB PROPERTY DOCUMENT DATABASE (16 MARKS)
+Run in mongosh. One owner can own many properties; ownerId is the reference.
+
+use PropertyDB
+db.owners.insertMany([
+ {_id:1,name:"Mr.Patil",phone:"9876500001",city:"Pune"},
+ {_id:2,name:"Mrs.Shah",phone:"9876500002",city:"Nashik"},
+ {_id:3,name:"Mr.Joshi",phone:"9876500003",city:"Mumbai"},
+ {_id:4,name:"Ms.Kadam",phone:"9876500004",city:"Pune"},
+ {_id:5,name:"Mr.Deshmukh",phone:"9876500005",city:"Nashik"}
+])
+db.properties.insertMany([
+ {_id:101,title:"Green Villa",area:"Nashik",rate:850000,ownerId:1},
+ {_id:102,title:"Lake View",area:"Pune",rate:95000,ownerId:1},
+ {_id:103,title:"Sunrise Flat",area:"Mumbai",rate:1250000,ownerId:2},
+ {_id:104,title:"Hill House",area:"Nashik",rate:750000,ownerId:3},
+ {_id:105,title:"City Shop",area:"Pune",rate:90000,ownerId:4},
+ {_id:106,title:"Farm Plot",area:"Nashik",rate:650000,ownerId:5}
+])
+// a) Area-wise property details
+db.properties.aggregate([{$group:{_id:"$area",properties:{$push:"$$ROOT"}}},{$sort:{_id:1}}])
+// b) Mr.Patil's property having minimum rate
+db.properties.aggregate([
+ {$lookup:{from:"owners",localField:"ownerId",foreignField:"_id",as:"owner"}},
+ {$unwind:"$owner"},{$match:{"owner.name":"Mr.Patil"}},
+ {$sort:{rate:1}},{$limit:1}
+])
+// c) Owner details for property in Nashik
+db.properties.aggregate([
+ {$match:{area:"Nashik"}},
+ {$lookup:{from:"owners",localField:"ownerId",foreignField:"_id",as:"owner"}},
+ {$unwind:"$owner"},{$project:{_id:0,property:"$title",owner:"$owner"}}
+])
+// d) Areas of properties with rate below 100000
+db.properties.find({rate:{$lt:100000}},{_id:0,area:1})

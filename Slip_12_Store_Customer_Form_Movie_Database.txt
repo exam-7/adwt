@@ -1,0 +1,41 @@
+Q1.
+
+<!doctype html><html><head><meta charset="utf-8"><title>Customer Registration</title>
+<style>body{font-family:Arial;background:#eef2f6}.form{max-width:560px;margin:25px auto;background:white;padding:22px;border-radius:10px}label{display:block;margin:12px 0}input,select,textarea{margin-top:5px;padding:8px}button{padding:9px 18px;margin-right:8px}</style></head>
+<body><form class="form"><h2>Department Store Customer Registration</h2>
+<label>Name <input required type="text"></label><label>Contact No. <input type="tel" required></label>
+<label>Gender <input type="radio" name="g"> Male <input type="radio" name="g"> Female <input type="radio" name="g"> Other</label>
+<label>Preferred purchasing days <input type="checkbox"> Weekdays <input type="checkbox"> Saturday <input type="checkbox"> Sunday</label>
+<label>Favorite item <select><option>Grocery</option><option>Clothing</option><option>Electronics</option><option>Home goods</option></select></label>
+<label>Suggestions <textarea rows="3"></textarea></label><button type="submit">Submit</button><button type="reset">Reset</button>
+</form></body></html>
+
+
+
+
+
+Q2.
+
+use MovieDB
+db.actors.insertMany([
+ {_id:1,name:"Akshay"},{_id:2,name:"Ravi"},{_id:3,name:"Kareena"},{_id:4,name:"Amitabh"},{_id:5,name:"Priya"}
+])
+db.producers.insertMany([
+ {_id:1,name:"Yash Raj",city:"Mumbai"},{_id:2,name:"Dharma",city:"Mumbai"},
+ {_id:3,name:"Sunrise Films",city:"Pune"},{_id:4,name:"Blue Sky",city:"Delhi"},{_id:5,name:"Star Studio",city:"Chennai"}
+])
+db.movies.insertMany([
+ {_id:1,name:"Action Hero",budget:50000000,year:2022,producerIds:[1,2],cast:[{actorId:1,role:"Hero"},{actorId:2,role:"Friend"}]},
+ {_id:2,name:"Family Days",budget:30000000,year:2022,producerIds:[2],cast:[{actorId:1,role:"Guest"},{actorId:3,role:"Lead"}]},
+ {_id:3,name:"Big Dream",budget:70000000,year:2023,producerIds:[1,3],cast:[{actorId:4,role:"Lead"},{actorId:5,role:"Lead"}]},
+ {_id:4,name:"Comedy Night",budget:25000000,year:2023,producerIds:[4],cast:[{actorId:2,role:"Hero"},{actorId:3,role:"Lead"}]},
+ {_id:5,name:"The Return",budget:60000000,year:2023,producerIds:[1,2],cast:[{actorId:1,role:"Hero"},{actorId:5,role:"Friend"}]}
+])
+// a) Movie(s) with highest budget
+db.movies.find().sort({budget:-1}).limit(1)
+// b) Producers who produced more than one movie in a year
+db.movies.aggregate([{$unwind:"$producerIds"},{$group:{_id:{producerId:"$producerIds",year:"$year"},movies:{$sum:1}}},{$match:{movies:{$gt:1}}},{$lookup:{from:"producers",localField:"_id.producerId",foreignField:"_id",as:"producer"}}])
+// c) Actors who acted in at least one movie with Akshay
+db.movies.aggregate([{$match:{"cast.actorId":1}},{$unwind:"$cast"},{$match:{"cast.actorId":{$ne:1}}},{$group:{_id:"$cast.actorId"}},{$lookup:{from:"actors",localField:"_id",foreignField:"_id",as:"actor"}}])
+// d) Movies produced by more than one producer
+db.movies.find({$expr:{$gt:[{$size:"$producerIds"},1]}},{name:1,_id:0})

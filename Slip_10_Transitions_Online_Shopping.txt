@@ -1,0 +1,44 @@
+Q1.
+
+<!doctype html><html><head><meta charset="utf-8"><title>CSS Transitions</title>
+<style>body{font-family:Arial;padding:35px}.box{width:150px;height:100px;background:#2878c8;color:white;display:grid;place-items:center;transition:width 1.2s ease,background-color 1.2s ease,transform 1.2s;transition-delay:.4s}.box:hover{width:320px;background:#23965b;transform:rotate(5deg)}</style></head>
+<body><h2>Hover over the box</h2><div class="box">Transition</div></body></html>
+
+
+
+
+
+
+Q2.
+
+use ShoppingDB
+db.brands.insertMany([
+ {_id:1,name:"Dell",rating:4.5},{_id:2,name:"HP",rating:4.2},{_id:3,name:"Samsung",rating:4.8},
+ {_id:4,name:"Apple",rating:4.9},{_id:5,name:"Lenovo",rating:4.1}
+])
+db.products.insertMany([
+ {_id:1,name:"Laptop A",brandId:1,warrantyYears:1,rating:4.4},
+ {_id:2,name:"Laptop B",brandId:2,warrantyYears:2,rating:4.1},
+ {_id:3,name:"Phone C",brandId:3,warrantyYears:1,rating:4.8},
+ {_id:4,name:"Phone D",brandId:4,warrantyYears:1,rating:4.9},
+ {_id:5,name:"Tablet E",brandId:5,warrantyYears:3,rating:4.0}
+])
+db.customers.insertMany([
+ {_id:1,name:"Amit",city:"Pune"},{_id:2,name:"Neha",city:"Mumbai"},{_id:3,name:"Ravi",city:"Nashik"},
+ {_id:4,name:"Pooja",city:"Pune"},{_id:5,name:"Kiran",city:"Delhi"}
+])
+db.purchases.insertMany([
+ {_id:1,customerId:1,productId:1,date:"15/08/2023",billamt:55000},
+ {_id:2,customerId:2,productId:2,date:"12/08/2023",billamt:42000},
+ {_id:3,customerId:3,productId:3,date:"15/08/2023",billamt:60000},
+ {_id:4,customerId:4,productId:4,date:"15/08/2023",billamt:85000},
+ {_id:5,customerId:5,productId:5,date:"20/08/2023",billamt:30000}
+])
+// a) Products with one-year warranty
+db.products.find({warrantyYears:1},{name:1,_id:0})
+// b) Customers who purchased on 15/08/2023
+db.purchases.aggregate([{$match:{date:"15/08/2023"}},{$lookup:{from:"customers",localField:"customerId",foreignField:"_id",as:"c"}},{$unwind:"$c"},{$replaceRoot:{newRoot:"$c"}}])
+// c) Product with brand having highest rating
+db.products.aggregate([{$lookup:{from:"brands",localField:"brandId",foreignField:"_id",as:"brand"}},{$unwind:"$brand"},{$sort:{"brand.rating":-1}},{$limit:1}])
+// d) Customers in a city (example Pune) with bill amount > 50000
+db.purchases.aggregate([{$match:{billamt:{$gt:50000}}},{$lookup:{from:"customers",localField:"customerId",foreignField:"_id",as:"c"}},{$unwind:"$c"},{$match:{"c.city":"Pune"}},{$replaceRoot:{newRoot:"$c"}}])

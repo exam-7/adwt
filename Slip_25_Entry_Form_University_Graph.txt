@@ -1,0 +1,70 @@
+Q1.
+
+
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Entry Form</title>
+<style>
+body{font-family:Arial;background:#eaf3f8}
+form{width:320px;margin:25px auto;padding:18px;background:#b7e0ee;border:1px solid #6aa9bd}
+h2{text-align:center;color:#b32245;font-size:16pt}
+label{display:block;margin:9px 0;color:#a51d3d;font-size:10pt}
+input,select,textarea{display:block;margin-top:4px;padding:5px;width:100%;box-sizing:border-box}
+button{margin-top:10px;padding:7px 15px;background:#a51d3d;color:white;border:0}
+</style></head><body>
+<form><h2>ENTRY FORM</h2>
+<label>Enter Your Name<input type="text" required></label>
+<label>Enter Your Age<input type="number" min="1" max="120"></label>
+<label>Enter Your Address<textarea rows="2"></textarea></label>
+<label>Sex <select><option>Male</option><option>Female</option><option>Other</option></select></label>
+<label>Nationality <select><option>Indian</option><option>Other</option></select></label>
+<label>Languages Known <span><input type="checkbox"> English <input type="checkbox"> Marathi <input type="checkbox"> Hindi</span></label>
+<label>Enter Your Password<input type="password" required></label>
+<button type="submit">Submit</button><button type="reset">Reset</button>
+</form></body></html>
+
+
+
+
+
+
+
+Q2.
+
+
+Labels: Department(name,location), Course(name,credits), Person(name).
+Relationships: Department-[:CONDUCTS]->Course; Person-[:RECOMMENDS {rating}]->Course.
+A course may be connected to multiple departments.
+CREATE (d1:Department {name:'Physics',location:'Block A'}),
+(d2:Department {name:'Geography',location:'Block B'}),
+(d3:Department {name:'Computer',location:'Block C'}),
+(d4:Department {name:'Mathematics',location:'Block D'}),
+(d5:Department {name:'Chemistry',location:'Block E'});
+CREATE (c1:Course {name:'Programming',credits:4}),(c2:Course {name:'Calculus',credits:3}),
+(c3:Course {name:'Climate Science',credits:3}),(c4:Course {name:'Mechanics',credits:4}),
+(c5:Course {name:'Statistics',credits:3}),(c6:Course {name:'Data Analysis',credits:4});
+CREATE (p1:Person {name:'Asha'}),(p2:Person {name:'Ravi'}),(p3:Person {name:'Neha'}),
+(p4:Person {name:'Amit'}),(p5:Person {name:'Pooja'});
+MATCH (d:Department {name:'Computer'}),(c:Course {name:'Programming'}) CREATE (d)-[:CONDUCTS]->(c);
+MATCH (d:Department {name:'Computer'}),(c:Course {name:'Data Analysis'}) CREATE (d)-[:CONDUCTS]->(c);
+MATCH (d:Department {name:'Physics'}),(c:Course {name:'Mechanics'}) CREATE (d)-[:CONDUCTS]->(c);
+MATCH (d:Department {name:'Physics'}),(c:Course {name:'Calculus'}) CREATE (d)-[:CONDUCTS]->(c);
+MATCH (d:Department {name:'Geography'}),(c:Course {name:'Climate Science'}) CREATE (d)-[:CONDUCTS]->(c);
+MATCH (d:Department {name:'Geography'}),(c:Course {name:'Data Analysis'}) CREATE (d)-[:CONDUCTS]->(c);
+MATCH (d:Department {name:'Mathematics'}),(c:Course {name:'Calculus'}) CREATE (d)-[:CONDUCTS]->(c);
+MATCH (d:Department {name:'Mathematics'}),(c:Course {name:'Statistics'}) CREATE (d)-[:CONDUCTS]->(c);
+MATCH (d:Department {name:'Computer'}),(c:Course {name:'Statistics'}) CREATE (d)-[:CONDUCTS]->(c);
+MATCH (d:Department {name:'Chemistry'}),(c:Course {name:'Mechanics'}) CREATE (d)-[:CONDUCTS]->(c);
+MATCH (p:Person {name:'Asha'}),(c:Course {name:'Climate Science'}) CREATE (p)-[:RECOMMENDS {rating:5}]->(c);
+MATCH (p:Person {name:'Ravi'}),(c:Course {name:'Climate Science'}) CREATE (p)-[:RECOMMENDS {rating:4}]->(c);
+MATCH (p:Person {name:'Neha'}),(c:Course {name:'Programming'}) CREATE (p)-[:RECOMMENDS {rating:5}]->(c);
+MATCH (p:Person {name:'Amit'}),(c:Course {name:'Statistics'}) CREATE (p)-[:RECOMMENDS {rating:3}]->(c);
+// Visualize actual graph
+MATCH (n)-[r]->(m) RETURN n,r,m;
+// a) All department details
+MATCH (d:Department) RETURN d;
+// b) Courses provided by Physics
+MATCH (:Department {name:'Physics'})-[:CONDUCTS]->(c:Course) RETURN c.name;
+// c) Most recommended course in Geography
+MATCH (:Department {name:'Geography'})-[:CONDUCTS]->(c:Course)<-[:RECOMMENDS]-(p:Person)
+RETURN c.name,count(p) AS recommendations ORDER BY recommendations DESC LIMIT 1;
+// d) Common courses in Mathematics and Computer departments
+MATCH (:Department {name:'Mathematics'})-[:CONDUCTS]->(c:Course)<-[:CONDUCTS]-(:Department {name:'Computer'}) RETURN c.name;

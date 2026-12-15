@@ -1,0 +1,46 @@
+Q1.
+
+<!doctype html><html><head><meta charset="utf-8"><title>3D Hover Text</title>
+<style>
+body{font-family:Arial;text-align:center;padding:100px;background:#f4f6fa}
+h1{display:inline-block;color:#245b9e;font-size:48px;transition:transform .35s,text-shadow .35s}
+h1:hover{transform:perspective(300px) rotateX(15deg) rotateY(-12deg) scale(1.12);text-shadow:2px 2px 0 #999,4px 4px 0 #777,7px 7px 10px #444}
+</style></head><body><h1>Welcome to CSS 3D Text</h1></body></html>
+
+
+
+
+
+
+
+Q2.
+
+use BankingDB
+db.branches.insertMany([
+ {_id:1,name:"Main",city:"Pune"},{_id:2,name:"Camp",city:"Pune"},
+ {_id:3,name:"Nashik Road",city:"Nashik"},{_id:4,name:"Mumbai Central",city:"Mumbai"},
+ {_id:5,name:"Kothrud",city:"Pune"}
+])
+db.customers.insertMany([
+ {_id:1,firstName:"Sanjay",lastName:"Patil"},{_id:2,firstName:"Asha",lastName:"Shah"},
+ {_id:3,firstName:"Sameer",lastName:"Joshi"},{_id:4,firstName:"Rita",lastName:"More"},
+ {_id:5,firstName:"Sneha",lastName:"Kulkarni"}
+])
+db.accounts.insertMany([
+ {_id:101,customerId:1,branchId:1,acctype:"Saving",openDate:ISODate("2020-01-01"),loan:false},
+ {_id:102,customerId:2,branchId:2,acctype:"Current",openDate:ISODate("2020-01-01"),loan:true},
+ {_id:103,customerId:3,branchId:3,acctype:"Saving",openDate:ISODate("2021-03-15"),loan:true},
+ {_id:104,customerId:4,branchId:4,acctype:"Saving",openDate:ISODate("2020-01-01"),loan:false},
+ {_id:105,customerId:5,branchId:5,acctype:"Current",openDate:ISODate("2022-05-10"),loan:true}
+])
+// a) Customers whose first name starts with S
+db.customers.find({firstName:/^S/})
+// b) Customers who opened an account on 1/1/2020 in a branch (all branches)
+db.accounts.aggregate([{$match:{openDate:ISODate("2020-01-01")}},
+ {$lookup:{from:"customers",localField:"customerId",foreignField:"_id",as:"customer"}},
+ {$unwind:"$customer"},{$project:{_id:0,customer:"$customer.firstName",branchId:1}}])
+// c) Customers having Saving account
+db.accounts.aggregate([{$match:{acctype:"Saving"}},
+ {$lookup:{from:"customers",localField:"customerId",foreignField:"_id",as:"c"}},{$unwind:"$c"},{$replaceRoot:{newRoot:"$c"}}])
+// d) Count loan account holders in a branch (example branch 1)
+db.accounts.countDocuments({branchId:1,loan:true})
